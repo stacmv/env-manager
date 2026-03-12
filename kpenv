@@ -648,6 +648,12 @@ function init_project(Config $config): void
     // First-time setup if no user config exists
     setup_user_config($config);
 
+    // Verify KeePass database exists before proceeding
+    if (!verify_keepass_database($config)) {
+        echo "[ERROR] Cannot initialize without a valid KeePass database.\n";
+        return;
+    }
+
     // Detect project name
     $currentDir = getcwd();
     $projectName = basename($currentDir);
@@ -747,7 +753,7 @@ function init_project(Config $config): void
         if (file_exists('.gitignore')) {
             $gitignoreContent = file_get_contents('.gitignore');
             // Check if .env is already in gitignore
-            if (preg_match('/^\.env$/m', $gitignoreContent) || preg_match('/^\/\.env$/m', $gitignoreContent)) {
+            if (preg_match('/^\.env\r?$/m', $gitignoreContent) || preg_match('/^\/\.env\r?$/m', $gitignoreContent)) {
                 echo "[OK].env already in .gitignore\n";
                 $gitignoreNeedsUpdate = false;
             }
